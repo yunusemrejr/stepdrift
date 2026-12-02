@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# yc: run ci/sanitize.sh (C and C++ kernels under ASan+UBSan) and print only failures and the last line
+set -uo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+out="$(nice -n 10 "$root/ci/sanitize.sh" 2>&1)"; rc=$?
+printf '%s\n' "$out" | grep -E "FAIL|ERROR|error|learned driver|passed|failed" | head -n 20
+exit $rc
