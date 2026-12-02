@@ -2,6 +2,8 @@
 
 stepdrift reads the on/off signals of a machine, learns how long each step of its cycle normally takes, and shows which step has become slower.
 
+In technical terms: per-step cycle time analysis of a PLC sequence from logged digital I/O, with drift detection and the transition condition a stalled step is waiting for.
+
 ## The problem, explained simply
 
 Suppose you leave home ten minutes later than you did a year ago and cannot say why. Somewhere between the alarm clock and the front door a step has grown longer, a little each week, and no single morning felt different. A machine has the same problem. It repeats one sequence all day (clamp closes, cylinder goes out, part is welded, cylinder comes back), and a worn valve or a sticking cylinder adds a tenth of a second to one step. Nobody sees a tenth of a second, yet over a shift it becomes hundreds of parts that were never made, and one day the step takes so long that the machine stops with a timeout. stepdrift reads a recording of those signals, works out the sequence by itself, and names the step that is slowing down long before the machine stops.
