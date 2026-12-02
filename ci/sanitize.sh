@@ -7,7 +7,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 kit="${PLANTBENCH_DIR:-$root/../plantbench}"
 work="$(mktemp -d "${TMPDIR:-/tmp}/stepdrift-san.XXXXXXXX")"
 trap 'rm -rf "$work"' EXIT
-flags=(-Wall -Wextra -fsanitize=address,undefined -fno-omit-frame-pointer -g)
+flags=(-Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
 
 # Warnings are errors for this repo's code; the shared plantbench sources have
 # their own checks.
