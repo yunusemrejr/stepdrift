@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516" height="476" viewBox="0 0 516 476" role="img" aria-labelledby="title desc">
+<title id="title">stepdrift · Sequence timing · synthetic demo</title><desc id="desc">Cylinder feedback slows from 0.86 to 1.09 seconds and vacuum confirmation from 0.50 to 0.62 seconds.</desc>
+<defs>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cbdaf0"/></pattern>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#90b1ea" stroke-width="3"/></pattern>
+</defs>
+<path fill="#f4f8ff" stroke="#bfcee2" d="M.5.5H515.5V475.5H.5Z"/>
+<path d="M1 190H515V475H1Z" fill="url(#dots)"/>
+<path fill="none" stroke="#164eb2" stroke-width="3.5" d="M34 38h9l5-13 8 25 6-19 5 7h12"/>
+<g font-family="Arial, Liberation Sans, sans-serif" fill="#142e52">
+<text x="92" y="44" text-anchor="start" font-size="25" font-weight="700" letter-spacing="-0.7" fill="#164eb2">stepdrift</text>
+<text x="480" y="43" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5" fill="#445e7f">DEMO  /  09</text>
+<path d="M34 66H480" fill="none" stroke="#bfcee2" stroke-width="1" stroke-linejoin="round" />
+<text x="31" y="135" text-anchor="start" font-size="64" font-weight="700" letter-spacing="-2.8" fill="#142e52">+0.33 s</text>
+<text x="35" y="170" text-anchor="start" font-size="22" font-weight="400" letter-spacing="0" fill="#142e52">per cycle across the full sequence</text>
+<g transform="translate(-484 183)">
+<text x="517" y="44" text-anchor="start" font-size="16" font-weight="700" letter-spacing="1.1" fill="#142e52">STEP DELAY  /  EARLY → LATE</text>
+<text x="518" y="102" text-anchor="start" font-size="20" font-weight="600" letter-spacing="0" fill="#142e52">Cylinder</text>
+<text x="966" y="102" text-anchor="end" font-size="21" font-weight="700" letter-spacing="0" fill="#164eb2">0.86 → 1.09 s</text>
+<rect x="518.00" y="115" width="448.00" height="24.00" fill="#dae7fb"/>
+<rect x="518.00" y="115" width="406.19" height="24.00" fill="#164eb2"/>
+<rect x="518.00" y="115" width="320.32" height="24.00" fill="#839fc6"/>
+<text x="518" y="190" text-anchor="start" font-size="20" font-weight="600" letter-spacing="0" fill="#142e52">Vacuum</text>
+<text x="966" y="190" text-anchor="end" font-size="21" font-weight="700" letter-spacing="0" fill="#164eb2">0.50 → 0.62 s</text>
+<rect x="518.00" y="203" width="448.00" height="24.00" fill="#dae7fb"/>
+<rect x="518.00" y="203" width="230.72" height="24.00" fill="#164eb2"/>
+<rect x="518.00" y="203" width="186.67" height="24.00" fill="#839fc6"/>
+</g></g></svg>

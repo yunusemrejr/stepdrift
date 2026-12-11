@@ -170,8 +170,8 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "plantbench"
-version = "0.1.3"
-source = "git+https://github.com/yunusemrejr/plantbench?rev=430eb5c1885f5d9644f207ad4e6ef1a368870570#430eb5c1885f5d9644f207ad4e6ef1a368870570"
+version = "0.2.0"
+source = "git+https://github.com/yunusemrejr/plantbench?rev=a164886512a74ae7686097fa464115fb96f621a7#a164886512a74ae7686097fa464115fb96f621a7"
 dependencies = [
  "cc",
  "chrono",
@@ -256,7 +256,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "stepdrift"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cc",
  "clap",

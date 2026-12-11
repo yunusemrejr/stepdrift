@@ -1,0 +1,56 @@
+Cycle timing analysis of stepdrift-demo.csv
+stepdrift 0.3.0
+Input: stepdrift-demo.csv
+Period: 2026-03-02 06:00:05 to 2026-03-02 08:00:27.454
+Rows: 9598
+Generated: 2026-12-11 23:48:52.445
+SHA-256: 177841cf01d2
+
+Critical: Two steps have slowed and the sequence now takes 0.33 s longer (8.22 s to 8.55 s). 4 cycles did not follow the normal sequence. The log ends waiting for CylB_Extended+, which normally follows CylB_Extend_Cmd+ by 0.98 s.
+
+Review checklist (blank copy)
+[ ] Confirm the cycle boundary and compare runs of the same product and recipe.
+[ ] Check whether CylB_Extended+ arrived after the recording ended, following CylB_Extend_Cmd+.
+[ ] Compare early and late cycles for the largest delay increase, from CylB_Extend_Cmd+ to CylB_Extended+ (+0.230 s).
+
+01 / Critical / The machine is waiting for CylB_Extended+
+  Normally: 0.98 s
+  Limit: 1.51 s
+  Waiting so far: 25.41 s
+The log ends with cycle 600 unfinished. CylB_Extend_Cmd+ happened 25.41 s before the end of the log, and CylB_Extended+, which normally follows it by about 0.98 s (limit 1.51 s), has not come. The last transition seen is Clamp_Closed+. Start with the signals CylB_Extend_Cmd and CylB_Extended: the first started this step and the second should have answered. The log alone cannot tell whether the cause is the sensor, the actuator or the air or hydraulic supply.
+
+02 / Warning / From CylB_Extend_Cmd+ to CylB_Extended+ is 0.23 s slower
+  Typical, first third: 0.86 s
+  Typical, last third: 1.09 s
+  Change: 0.23 s slower, 7.7 MAD
+  Shape: gradual, about +59 ms per 100 cycles
+A step is one movement: CylB_Extend_Cmd+ should bring CylB_Extended+ within about 0.86 s. Every cycle is measured. It sits on the chain that sets the cycle time and explains 0.23 s of the growth. The change is gradual, which fits wear: a seal, a filter, a sticky valve or a load that crept up. The log does not show the cause. Check the sensor mounting and the supply pressure for CylB_Extended first; they are the fastest to rule out.
+
+03 / Warning / From Vacuum_On+ to Vacuum_OK+ is 0.12 s slower
+  Typical, first third: 0.50 s
+  Typical, last third: 0.62 s
+  Change: 0.12 s slower, 9.8 MAD
+  Shape: abrupt, at cycle 401
+A step is one movement: Vacuum_On+ should bring Vacuum_OK+ within about 0.50 s. Every cycle is measured. It sits on the chain that sets the cycle time and explains 0.12 s of the growth. The change is abrupt at cycle 401, which fits an event rather than wear: a part replaced, a setting changed, or something removed on that day. The cycle number lets you look the event up. The log does not show the cause. Check the sensor mounting and the supply pressure for Vacuum_OK first; they are the fastest to rule out.
+
+04 / Warning / The sequence got 0.33 s longer
+  Sequence, first third: 8.22 s
+  Sequence, last third: 8.55 s
+  Explained by slowed steps: 348 ms
+  Left over: -14 ms
+The sequence time is measured from the anchor Conveyor_Run+ to the last transition of the cycle. It grew from 8.22 s to 8.55 s. The bars add these parts up to that total; a median gap is listed because medians of the parts do not add exactly to the median of the whole. The leftover is negative: the steps that were not flagged got a little faster. One cycle from anchor to anchor takes about 12.00 s and the sequence uses 8.55 s of it, so 3.45 s remain before the sequence would stop fitting.
+
+05 / Warning / 4 cycles did not follow the normal sequence
+  Out of 600 cycles: 4
+  With a missing transition: 4
+  With an extra transition: 0
+  Order changed only: 0
+A cycle that does not follow the normal sequence is listed instead of measured, so one skipped transition cannot corrupt the timing of the whole file. A transition that never happened can mean the sensor never switched, a wiring fault, or the machine genuinely skipping that step. The per-cycle list is under "Irregular cycles" below; if these cluster on one shift or person, that is the first thing to check.
+
+06 / Normal / The normal timing of one cycle
+  Transitions per cycle: 16
+  Anchor to last transition: 8.34 s
+  Slowed steps drawn in colour: 2
+Each row is one signal across a typical cycle: a block says the signal is on, a gap says it is off, and the times between edges are the median delays the machine learned from its own log. The whole cycle here runs about 8.34 s. The amber lines mark the steps found to have slowed: that movement now takes longer than the block shows. Compare against the trend charts above to see how much and since when.
+
+See the full HTML report for supporting data and limitations.

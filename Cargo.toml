@@ -1,6 +1,6 @@
 [package]
 name = "stepdrift"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"
@@ -9,7 +9,7 @@ description = "Find which step of a machine cycle has slowed down, from a signal
 repository = "https://github.com/yunusemrejr/stepdrift"
 
 [dependencies]
-plantbench = { git = "https://github.com/yunusemrejr/plantbench", rev = "430eb5c1885f5d9644f207ad4e6ef1a368870570" }
+plantbench = { git = "https://github.com/yunusemrejr/plantbench", rev = "a164886512a74ae7686097fa464115fb96f621a7" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

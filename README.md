@@ -1,23 +1,24 @@
-![stepdrift — Locate the step that slows a cycle](docs/overview.svg)
-
 # stepdrift
 
 Find the movement that made a machine cycle slower. Compare command-to-feedback delays in PLC event logs and distinguish gradual drift from a sudden change.
 
-[Quick start](#quick-start) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/stepdrift/actions/workflows/ci.yml)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/overview-mobile.svg">
+  <img src="docs/overview.svg" alt="Synthetic demo. Cylinder feedback slows from 0.86 to 1.09 seconds and vacuum confirmation from 0.50 to 0.62 seconds.">
+</picture>
+
+[**Demo HTML**](https://github.com/yunusemrejr/stepdrift/raw/refs/heads/main/docs/demo.html) · [Shift summary](docs/shift-summary.txt)
+
+[Quick start](#quick-start) · [Demo findings](#demo-findings) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/stepdrift/actions/workflows/ci.yml)
 
 ## Quick start
 
-**From source · 0.2.0**  Use Rust 1.85+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
+**From source · 0.3.0**  Use Rust 1.85+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
 
 ```sh
 cargo install --git https://github.com/yunusemrejr/stepdrift --locked
 stepdrift demo --export steps.csv --no-open
 ```
-
-> **Synthetic example**
->
-> The cylinder slows gradually by **0.23 s**. The vacuum confirmation takes an additional **0.12 s** from cycle 401. The recording ends while the controller is waiting for cylinder feedback.
 
 The tool returns exit code `1` when it finds something to review. A run error returns `2`.
 
@@ -26,7 +27,7 @@ Filter the `change` column in `steps.csv` to separate gradual changes, jumps and
 <details>
 <summary>Ready-made binaries for Windows, macOS and Linux</summary>
 
-[Download a release](https://github.com/yunusemrejr/stepdrift/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. For the full set of options above, use 0.2.0 or later. With 0.1.0, start with `stepdrift demo`.
+[Download a release](https://github.com/yunusemrejr/stepdrift/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. Build from source for the 0.3.0 report features if the latest binary is older. With 0.1.0, start with `stepdrift demo`.
 
 | Platform | Builds | Installer |
 | --- | --- | --- |
@@ -38,16 +39,27 @@ The installers fetch the latest published release and check its checksum. Set `P
 
 </details>
 
+## Demo findings
+
+### Which delay explains the slower cycle?
+
+Compare each feedback signal with its own command. The cylinder slows over many cycles. Vacuum confirmation changes abruptly at cycle 401.
+
+| Interval | Early | Late |
+| --- | --- | --- |
+| Cylinder extension | 0.86 s | 1.09 s |
+| Vacuum confirmation | 0.50 s | 0.62 s |
+| Full sequence | 8.22 s | 8.55 s |
+
+Use the measured sequence change of 0.33 s for the cycle total. Adding two selected step changes gives 0.35 s and misses the rest of the sequence.
+
 ## What you get
 
 ![The stepdrift report for the demo file](docs/report.png)
 
-A single HTML page, readable offline, with the answer first.
+Save **Demo HTML** as a file and open it in a browser. **Report index** jumps to the evidence. Under a line or scatter plot, **Inspect values** shows the extremes and counts missing samples. **Save table as CSV** exports the displayed rows.
 
-- The red or amber band at the top is the verdict in one sentence: how many steps slowed, by how much, and whether the log ends with the machine waiting for something.
-- Each numbered finding names one movement ("From CylB_Extend_Cmd+ to CylB_Extended+ is 0.23 s slower") and draws the delay of every cycle, so you can see whether it crept up like wear or jumped on one day like a change.
-- One finding adds the parts up: how much longer the whole sequence takes now, and how much of that the slowed steps account for.
-- At the bottom are the table of every step, the cycles that did not follow the normal sequence, and a glossary of the words used.
+Use **Save summary** for a plain-text handover. It includes a blank review checklist. To keep your marks, print with **Review checklist** open.
 
 <details>
 <summary>Reproduce the standard demo and inspect its results</summary>

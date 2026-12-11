@@ -800,7 +800,7 @@ pub fn build(a: &Analysis, input: &InputInfo) -> Report {
         format_timestamp(a.input.first_time),
         format_timestamp(a.input.last_time)
     );
-    let r = Report::new("stepdrift", env!("CARGO_PKG_VERSION"))
+    let mut r = Report::new("stepdrift", env!("CARGO_PKG_VERSION"))
         .title(&format!("Cycle timing analysis of {}", input.file_name))
         .meta("Input", &input.file_name)
         .meta("Period", &period)
@@ -816,6 +816,16 @@ pub fn build(a: &Analysis, input: &InputInfo) -> Report {
         )
         .verdict(severity_of(a), &a.verdict);
 
+    r = r.check("Confirm the cycle boundary and compare runs of the same product and recipe.");
+    if let Some(stall) = a.stall.as_ref().filter(|s| s.stalled) {
+        r = r.check(&format!(
+            "Check whether {} arrived after the recording ended, following {}.",
+            stall.waiting_for, stall.driver
+        ));
+    }
+    if let Some(step) = a.slowed.iter().max_by(|x, y| x.delta.total_cmp(&y.delta)) {
+        r = r.check(&format!("Compare early and late cycles for the largest delay increase, from {} to {} ({:+.3} s).", step.from, step.to, step.delta));
+    }
     let has_data = a.reconcile.is_some() && !a.template.is_empty();
     let mut findings: Vec<Finding> = Vec::new();
     if has_data {
@@ -883,7 +893,6 @@ pub fn build(a: &Analysis, input: &InputInfo) -> Report {
     sections.push(method_section(a));
     sections.push(caveats_section(a));
 
-    let mut r = r;
     for f in findings {
         r = r.finding(f);
     }
@@ -1194,16 +1203,21 @@ mod tests {
         let h1 = std::fs::read_to_string(&p1).unwrap();
         let h2 = std::fs::read_to_string(&p2).unwrap();
         let strip = |h: &str| {
-            let key = "<dt>Generated</dt><dd>";
-            match h.split_once(key) {
-                Some((before, rest)) => {
-                    let after = rest
-                        .split_once("</dd>")
-                        .map_or(String::new(), |(_, a)| a.to_string());
-                    before.to_string() + &after
-                }
-                None => h.to_string(),
-            }
+            let stamp = h
+                .split_once("<dt>Generated</dt><dd>")
+                .unwrap()
+                .1
+                .split_once("</dd>")
+                .unwrap()
+                .0;
+            // The downloadable handover must carry the same timestamp as the sheet.
+            let encoded = stamp.replace(' ', "%20").replace(':', "%3A");
+            let field = format!("Generated%3A%20{encoded}%0A");
+            assert!(h.contains(&field));
+            h.replace(&field, "Generated%3A%20%0A").replace(
+                &format!("<dt>Generated</dt><dd>{stamp}</dd>"),
+                "<dt>Generated</dt><dd></dd>",
+            )
         };
         assert_eq!(
             strip(&h1),
