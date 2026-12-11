@@ -24,6 +24,10 @@ pub struct Cli {
     #[arg(long, value_name = "SIGNAL+")]
     pub anchor: Option<String>,
 
+    /// Export one row per step with delays in seconds, change and p-value.
+    #[arg(long, value_name = "CSV")]
+    pub export: Option<PathBuf>,
+
     /// Where to write the HTML report (default: next to the input file).
     #[arg(long, value_name = "PATH")]
     pub out: Option<PathBuf>,

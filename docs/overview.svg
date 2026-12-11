@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 216" width="1040" height="216" role="img" aria-labelledby="title">
+<title id="title">stepdrift — Locate the step that slows a cycle. Illustrative trace.</title>
+<style>
+text{font-family:ui-monospace,'DejaVu Sans Mono',Consolas,monospace}
+@media (prefers-reduced-motion:no-preference){.scan{animation:sweep 5s linear infinite}}
+@keyframes sweep{0%{transform:translateX(0);opacity:0}12%,85%{opacity:.88}100%{transform:translateX(400px);opacity:0}}
+</style>
+<defs><pattern id="grid" width="25" height="23" patternUnits="userSpaceOnUse"><path d="M25 0H0V23" fill="none" stroke="#29404e" stroke-width="1"/></pattern></defs>
+<rect width="1040" height="216" rx="12" fill="#112333"/>
+<g fill="#f5c263"><rect x="34" y="34" width="12" height="12"/><text x="61" y="46" font-size="16" letter-spacing="2">PB 09  /  SEQUENCE TIMING</text></g>
+<text x="30" y="123" font-size="73" font-weight="bold" letter-spacing="-4" fill="#fafafa">stepdrift</text>
+<text x="35" y="173" font-size="20" fill="#d6e4e8">Locate the step that slows a cycle</text>
+<g transform="translate(602 22)" fill="none" stroke-linejoin="round">
+<rect width="401" height="139" fill="url(#grid)"/>
+<rect x="0" y="14" width="69" height="16" fill="#b0cbd5" rx="2"/><rect x="76" y="14" width="130" height="16" fill="#f5c263" rx="2"/><rect x="213" y="14" width="74" height="16" fill="#b0cbd5" rx="2"/><rect x="0" y="45" width="69" height="16" fill="#b0cbd5" rx="2"/><rect x="76" y="45" width="140" height="16" fill="#f5c263" rx="2"/><rect x="223" y="45" width="74" height="16" fill="#b0cbd5" rx="2"/><rect x="0" y="76" width="69" height="16" fill="#b0cbd5" rx="2"/><rect x="76" y="76" width="170" height="16" fill="#f5c263" rx="2"/><rect x="253" y="76" width="74" height="16" fill="#b0cbd5" rx="2"/><rect x="0" y="107" width="69" height="16" fill="#b0cbd5" rx="2"/><rect x="76" y="107" width="220" height="16" fill="#f5c263" rx="2"/><rect x="303" y="107" width="74" height="16" fill="#b0cbd5" rx="2"/>
+<path class="scan" opacity="0" d="M0 0V139" stroke="#fff" stroke-width="1.5"/>
+<text x="400" y="168" text-anchor="end" font-size="15" fill="#f5c263" letter-spacing="2">CSV   /   PLC</text>
+</g></svg>

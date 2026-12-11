@@ -282,7 +282,8 @@ pub fn demo_csv() -> String {
 /// Writes the demo CSV into `dir`, returns the file path.
 pub fn write_demo(dir: &std::path::Path) -> Result<PathBuf, String> {
     let path = dir.join(FILE_NAME);
-    std::fs::write(&path, demo_csv()).map_err(|e| format!("{}: {}", path.display(), e))?;
+    plantbench::output::write_sample(&path, demo_csv())
+        .map_err(|e| format!("{}: {}", path.display(), e))?;
     Ok(path)
 }
 

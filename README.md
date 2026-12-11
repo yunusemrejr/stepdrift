@@ -1,12 +1,42 @@
+![stepdrift — Locate the step that slows a cycle](docs/overview.svg)
+
 # stepdrift
 
-stepdrift reads the on/off signals of a machine, learns how long each step of its cycle normally takes, and shows which step has become slower.
+Find the movement that made a machine cycle slower. Compare command-to-feedback delays in PLC event logs and distinguish gradual drift from a sudden change.
 
-In technical terms: per-step cycle time analysis of a PLC sequence from logged digital I/O, with drift detection and the transition condition a stalled step is waiting for.
+[Quick start](#quick-start) · [Report](#what-you-get) · [Input and options](#use-it-on-your-own-data) · [Method](#how-it-works) · [Limitations](#what-it-cannot-do) · [Tests](https://github.com/yunusemrejr/stepdrift/actions/workflows/ci.yml)
 
-## The problem, explained simply
+## Quick start
 
-Suppose you leave home ten minutes later than you did a year ago and cannot say why. Somewhere between the alarm clock and the front door a step has grown longer, a little each week, and no single morning felt different. A machine has the same problem. It repeats one sequence all day (clamp closes, cylinder goes out, part is welded, cylinder comes back), and a worn valve or a sticking cylinder adds a tenth of a second to one step. Nobody sees a tenth of a second, yet over a shift it becomes hundreds of parts that were never made, and one day the step takes so long that the machine stops with a timeout. stepdrift reads a recording of those signals, works out the sequence by itself, and names the step that is slowing down long before the machine stops.
+**From source · 0.2.0**  Use Rust 1.85+ with C and C++ compilers. Run the demo in a fresh folder. All analysis stays on your machine.
+
+```sh
+cargo install --git https://github.com/yunusemrejr/stepdrift --locked
+stepdrift demo --export steps.csv --no-open
+```
+
+> **Synthetic example**
+>
+> The cylinder slows gradually by **0.23 s**. The vacuum confirmation takes an additional **0.12 s** from cycle 401. The recording ends while the controller is waiting for cylinder feedback.
+
+The tool returns exit code `1` when it finds something to review. A run error returns `2`.
+
+Filter the `change` column in `steps.csv` to separate gradual changes, jumps and untested steps. Blank estimates mean the step could not be evaluated. Delays are in seconds.
+
+<details>
+<summary>Ready-made binaries for Windows, macOS and Linux</summary>
+
+[Download a release](https://github.com/yunusemrejr/stepdrift/releases/latest) and verify the file against `SHA256SUMS`. The binaries are unsigned. For the full set of options above, use 0.2.0 or later. With 0.1.0, start with `stepdrift demo`.
+
+| Platform | Builds | Installer |
+| --- | --- | --- |
+| Windows | x64, ARM64 | [PowerShell](install.ps1) |
+| macOS | Intel, Apple Silicon | [Shell](install.sh) |
+| Linux | x64, ARM64, ARMv7 | [Shell](install.sh) |
+
+The installers fetch the latest published release and check its checksum. Set `PLANTBENCH_ARCH` to choose a supported architecture explicitly.
+
+</details>
 
 ## What you get
 
@@ -19,15 +49,10 @@ A single HTML page, readable offline, with the answer first.
 - One finding adds the parts up: how much longer the whole sequence takes now, and how much of that the slowed steps account for.
 - At the bottom are the table of every step, the cycles that did not follow the normal sequence, and a glossary of the words used.
 
-## Try it in one minute
+<details>
+<summary>Reproduce the standard demo and inspect its results</summary>
 
-| System | How |
-| --- | --- |
-| Windows | Download the `.exe` from the [Releases page](https://github.com/yunusemrejr/stepdrift/releases/latest) and double-click it. |
-| macOS and Linux | `curl -fsSL https://raw.githubusercontent.com/yunusemrejr/stepdrift/main/install.sh \| sh` |
-| Windows, from a terminal | `irm https://raw.githubusercontent.com/yunusemrejr/stepdrift/main/install.ps1 \| iex` |
-
-Then run:
+Run the default demo in a fresh directory.
 
 ```
 stepdrift demo
@@ -54,6 +79,8 @@ Two steps have slowed and the sequence now takes 0.33 s longer (8.22 s to 8.55 s
 ```
 
 The analysis takes under a second. Cylinder B shows +0.23 s and not the planted 0.35 s because stepdrift compares the typical delay in the first third of the recording with the typical delay in the last third, and a smooth slope is still rising at both ends. Cycles are counted from 1.
+
+</details>
 
 ## Use it on your own data
 
@@ -94,6 +121,7 @@ The report is written next to the input as `line3-events.stepdrift.html` and ope
 | --- | --- |
 | `--anchor "Clamp_Cmd+"` | Names the transition that starts a cycle. `+` is a signal turning on, `-` turning off. Left out, stepdrift picks the steadiest one. |
 | `--out report.html` | Writes the report there instead of next to the input. |
+| `--export steps.csv` | Write each step, driver, typical delay, early and late medians, change and p-value to CSV. |
 | `--json` | Prints the result as JSON and nothing else, for scripts. |
 | `--no-open` | Does not open the browser. This is also the case when the output is not a terminal. |
 
@@ -134,7 +162,7 @@ The exact algorithm, its parameters and the published methods behind it are in [
 
 ## Can I trust it?
 
-- It runs offline and sends nothing anywhere. It only reads the file you give it and writes the report and, for the demo, the sample file.
+- It runs offline and sends nothing anywhere. It reads the input and writes a report, an optional step table and, in demo mode, a sample file.
 - It never writes to plant equipment. It has no way to connect to a controller.
 - The same input gives the same result. The `--json` output is byte-for-byte identical between runs; the HTML report differs only in the "Generated" time.
 - Release files carry SHA-256 checksums and build provenance.
@@ -142,9 +170,7 @@ The exact algorithm, its parameters and the published methods behind it are in [
 - Tests include the demo with its planted answer (both slowed steps with the right drivers, the jump within 10 cycles of cycle 400, the four irregular cycles, the stall, no other step reported, the parts adding up to the total), bad inputs (empty, header only, wrong columns, binary and non-UTF-8 files, one row), a sampled trace, and a memory-safety run of the C and C++ code under AddressSanitizer and UndefinedBehaviorSanitizer.
 - Not tested: real recordings from a plant. The planted answer proves the method works on data that behaves as described. Reports of wrong or missed results on your own data are welcome as issues, ideally with a small file that shows the problem.
 
-The files are not code-signed. Windows SmartScreen shows "More info" and then "Run anyway". On macOS, a file downloaded through a browser may need `xattr -d com.apple.quarantine stepdrift` before it will start.
-
-## Other tools that are close
+## Related software
 
 - **PLC trace viewers** (the trace function in TIA Portal, TwinCAT Scope View and similar) record the signals and draw them. They show you the curves and leave the comparing across hundreds of cycles to you. stepdrift does that comparison and writes the answer.
 - **Process mining libraries** such as [PM4Py](https://pm4py.fit.fraunhofer.de) learn the usual sequence of events from an event log. stepdrift uses the same idea for machine signals and adds the timing of each step, its drivers and a test for drift.
@@ -152,29 +178,21 @@ The files are not code-signed. Windows SmartScreen shows "More info" and then "R
 
 ## Build from source
 
-You need Rust 1.82 or newer and a C and a C++ compiler.
+You need Rust 1.85 or newer and a C and a C++ compiler.
 
 ```
 git clone https://github.com/yunusemrejr/stepdrift
 cd stepdrift
-cargo build --release
+cargo build --release --locked
 ```
 
 The program is `target/release/stepdrift`. `cargo test` runs the tests, and `ci/sanitize.sh` runs the memory-safety check.
 
-## The family
+## Continue with Plantbench
 
-- [tripsleuth](https://github.com/yunusemrejr/tripsleuth): after a shutdown, shows which measurements went wrong first.
-- [swingtune](https://github.com/yunusemrejr/swingtune): recommends how much detail a data archive can leave out for each signal.
-- [fit2st](https://github.com/yunusemrejr/fit2st): learns a formula from past data and writes it as controller code.
-- [cyclejitter](https://github.com/yunusemrejr/cyclejitter): checks from a network recording whether devices talk on time.
-- [stopsift](https://github.com/yunusemrejr/stopsift): counts running time, cycles and short stops from one signal.
-- [taggrammar](https://github.com/yunusemrejr/taggrammar): finds misspelt signal names and matches old names to new ones.
-- [trialscout](https://github.com/yunusemrejr/trialscout): suggests the next machine settings to try.
-- [tagtwins](https://github.com/yunusemrejr/tagtwins): finds differently named signals that show the same sensor.
-- [clockmend](https://github.com/yunusemrejr/clockmend): puts two recordings with disagreeing clocks on one clock.
-
-All ten share one small library, [plantbench](https://github.com/yunusemrejr/plantbench): the file reader, the numerics and the report pages.
+- [stopsift](https://github.com/yunusemrejr/stopsift) · Quantify machine stops from one signal.
+- [tripsleuth](https://github.com/yunusemrejr/tripsleuth) · Rank early changes before a shutdown.
+- [All ten tools](https://github.com/yunusemrejr/plantbench#the-tools) · Choose a tool by the data you have.
 
 ## Licence and credits
 

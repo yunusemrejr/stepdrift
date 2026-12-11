@@ -21,7 +21,11 @@ use cli::Cli;
 const SUMMARY: &str = "Finds which step of a repeating machine sequence got slower, and what a stopped machine is waiting for.";
 
 fn main() {
-    std::process::exit(run());
+    let code = run();
+    if std::env::args_os().len() == 1 {
+        launch::pause_if_own_console();
+    }
+    std::process::exit(code);
 }
 
 enum Target {
@@ -33,13 +37,7 @@ fn run() -> i32 {
     let args: Vec<std::ffi::OsString> = std::env::args_os().collect();
     let guided = args.len() == 1;
     let cli = if guided {
-        Cli {
-            input: None,
-            anchor: None,
-            out: None,
-            json: false,
-            no_open: false,
-        }
+        Cli::parse_from(["stepdrift"])
     } else {
         match Cli::try_parse_from(&args) {
             Ok(c) => c,
@@ -91,6 +89,16 @@ fn execute(target: Target, cli: &Cli) -> Result<i32, String> {
         }
         Target::File(p) => p,
     };
+    let report_path = cli
+        .out
+        .clone()
+        .or_else(|| (!cli.json).then(|| default_out(&path)));
+    let outputs: Vec<_> = report_path
+        .as_deref()
+        .into_iter()
+        .chain(cli.export.as_deref())
+        .collect();
+    plantbench::output::check_paths(&[&path], &outputs)?;
     let transitions = events::read(&path).map_err(|e| e.0)?;
     let analysis = analyze::analyze(
         &transitions,
@@ -99,6 +107,10 @@ fn execute(target: Target, cli: &Cli) -> Result<i32, String> {
         },
     )?;
     let code = i32::from(analysis.found_something());
+    if let Some(dest) = &cli.export {
+        std::fs::write(dest, summary::steps_csv(&analysis))
+            .map_err(|err| format!("cannot write {}: {err}", dest.display()))?;
+    }
     if cli.json {
         let text = serde_json::to_string_pretty(&analysis)
             .map_err(|e| format!("could not write JSON: {e}"))?;
@@ -109,7 +121,7 @@ fn execute(target: Target, cli: &Cli) -> Result<i32, String> {
         return Ok(code);
     }
     emit(&summary::terminal(&analysis))?;
-    let out = cli.out.clone().unwrap_or_else(|| default_out(&path));
+    let out = report_path.expect("non-JSON runs always have a report");
     write_report(&analysis, &path, &out)?;
     emit(&format!("Report: {}\n", out.display()))?;
     if launch::should_open_browser(cli.no_open) {

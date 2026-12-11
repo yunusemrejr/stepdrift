@@ -269,3 +269,24 @@ fn a_steady_machine_reports_nothing_to_act_on() {
     assert!(j["slowed"].as_array().unwrap().is_empty());
     assert_eq!(s(&j["severity"]), "normal");
 }
+
+#[test]
+fn step_export_matches_json_and_protects_input() {
+    let dir = scratch("steps-csv");
+    let out = run(&dir, &["demo", "--export", "steps.csv", "--json"]);
+    let data: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let csv = fs::read_to_string(dir.join("steps.csv")).unwrap();
+    assert_eq!(
+        csv.lines().count(),
+        data["steps"].as_array().unwrap().len() + 1
+    );
+    assert!(csv.contains("slower"));
+    let path = dir.join("stepdrift-demo.csv");
+    let before = fs::read(&path).unwrap();
+    let bad = run(
+        &dir,
+        &["stepdrift-demo.csv", "--out", "./stepdrift-demo.csv"],
+    );
+    assert_eq!(bad.status.code(), Some(2));
+    assert_eq!(before, fs::read(path).unwrap());
+}

@@ -4,7 +4,16 @@ $ErrorActionPreference = 'Stop'
 
 $tool = 'stepdrift'
 $base = "https://github.com/yunusemrejr/$tool/releases/latest/download"
-$arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+# A 32-bit or emulated PowerShell session may report the process CPU.
+$cpu = $env:PROCESSOR_ARCHITECTURE
+if ($env:PROCESSOR_ARCHITEW6432) { $cpu = $env:PROCESSOR_ARCHITEW6432 }
+if ($env:PLANTBENCH_ARCH) { $cpu = $env:PLANTBENCH_ARCH }
+$arch = switch ($cpu) {
+    'ARM64' { 'arm64' }
+    'AMD64' { 'x64' }
+    'x64'   { 'x64' }
+    default { throw "Unsupported Windows architecture '$cpu'. Choose x64 or arm64." }
+}
 $asset = "$tool-windows-$arch.exe"
 $dir = Join-Path $env:LOCALAPPDATA "Programs\$tool"
 $exe = Join-Path $dir "$tool.exe"
@@ -17,19 +26,21 @@ try {
     Invoke-WebRequest -UseBasicParsing "$base/SHA256SUMS" -OutFile (Join-Path $tmp 'SHA256SUMS')
 
     $line = Get-Content (Join-Path $tmp 'SHA256SUMS') | Where-Object { ($_ -split '\s+')[1] -in @($asset, "*$asset") }
-    if (-not $line) { throw "no checksum listed for $asset" }
+    if (@($line).Count -ne 1 -or $line -notmatch '^[0-9a-fA-F]{64}\s') {
+        throw "Expected one SHA-256 checksum for $asset"
+    }
     $want = ($line -split '\s+')[0].ToLower()
     $got = (Get-FileHash -Algorithm SHA256 (Join-Path $tmp $asset)).Hash.ToLower()
     if ($want -ne $got) { throw "checksum mismatch for $asset (expected $want, got $got)" }
 
-    Copy-Item (Join-Path $tmp $asset) $exe -Force
+    Copy-Item -LiteralPath (Join-Path $tmp $asset) -Destination $exe -Force
 } finally {
-    Remove-Item -Recurse -Force $tmp
+    Remove-Item -LiteralPath $tmp -Recurse -Force
 }
 
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 if (($userPath -split ';') -notcontains $dir) {
-    [Environment]::SetEnvironmentVariable('Path', (@($userPath, $dir) -ne '' -join ';'), 'User')
+    [Environment]::SetEnvironmentVariable('Path', ((@($userPath, $dir) | Where-Object { $_ }) -join ';'), 'User')
     Write-Host "Added $dir to your PATH (open a new terminal to use it)."
 }
 Write-Host "Installed $exe"

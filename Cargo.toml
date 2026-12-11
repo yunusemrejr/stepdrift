@@ -1,15 +1,15 @@
 [package]
 name = "stepdrift"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-rust-version = "1.82"
+rust-version = "1.85"
 license = "MIT"
 authors = ["Yunus Emre Vurgun", "Fable 5.2"]
 description = "Find which step of a machine cycle has slowed down, from a signal event log"
 repository = "https://github.com/yunusemrejr/stepdrift"
 
 [dependencies]
-plantbench = { git = "https://github.com/yunusemrejr/plantbench", tag = "v0.1.1" }
+plantbench = { git = "https://github.com/yunusemrejr/plantbench", rev = "430eb5c1885f5d9644f207ad4e6ef1a368870570" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

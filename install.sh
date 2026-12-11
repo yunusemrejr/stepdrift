@@ -15,11 +15,16 @@ case "$(uname -s)" in
   Darwin) os=macos ;;
   *) fail "unsupported system $(uname -s); on Windows use install.ps1" ;;
 esac
-case "$(uname -m)" in
-  x86_64 | amd64) arch=x64 ;;
+# A translated macOS shell reports x86_64 on an Apple Silicon host.
+cpu="$(uname -m)"
+if [ "$os" = macos ] && [ "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
+  cpu=arm64
+fi
+case "${PLANTBENCH_ARCH:-$cpu}" in
+  x86_64 | amd64 | x64) arch=x64 ;;
   aarch64 | arm64) arch=arm64 ;;
-  armv7l | armv7) arch=armv7 ;;
-  *) fail "unsupported processor $(uname -m)" ;;
+  armv8l | armv7l | armv7) arch=armv7 ;;
+  *) fail "unsupported processor ${PLANTBENCH_ARCH:-$cpu}" ;;
 esac
 [ "$os" = macos ] && [ "$arch" = armv7 ] && fail "unsupported processor armv7 on macOS"
 
@@ -36,8 +41,12 @@ want="$(awk -v f="$asset" '$2 == f || $2 == "*" f { print $1 }' "$tmp/SHA256SUMS
 [ -n "$want" ] || fail "no checksum listed for $asset"
 if command -v sha256sum >/dev/null 2>&1; then
   got="$(sha256sum "$tmp/$asset" | awk '{ print $1 }')"
-else
+elif command -v shasum >/dev/null 2>&1; then
   got="$(shasum -a 256 "$tmp/$asset" | awk '{ print $1 }')"
+elif command -v openssl >/dev/null 2>&1; then
+  got="$(openssl dgst -sha256 "$tmp/$asset" | awk '{ print $NF }')"
+else
+  fail "install sha256sum, shasum or openssl to verify the download"
 fi
 [ "$want" = "$got" ] || fail "checksum mismatch for $asset (expected $want, got $got)"
 

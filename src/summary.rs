@@ -56,3 +56,51 @@ pub fn terminal(a: &Analysis) -> String {
     }
     out
 }
+
+/// Quoting alone does not stop spreadsheet formula evaluation.
+fn field(text: &str) -> String {
+    let prefix = if text.trim_start().starts_with(['=', '+', '-', '@']) {
+        "'"
+    } else {
+        ""
+    };
+    format!("\"{prefix}{}\"", text.replace('"', "\"\""))
+}
+
+/// Export every tested and untested step, preserving the template order.
+pub fn steps_csv(a: &Analysis) -> String {
+    use std::fmt::Write;
+    let mut csv =
+        String::from("index,step,driver,typical_s,mad_s,early_s,late_s,delta_s,change,p_value\r\n");
+    let number = |v: Option<f64>| {
+        v.filter(|x| x.is_finite())
+            .map(|x| x.to_string())
+            .unwrap_or_default()
+    };
+    for step in &a.steps {
+        let delta = step
+            .early_median
+            .zip(step.late_median)
+            .map(|(early, late)| late - early);
+        let _ = write!(
+            csv,
+            "{},{},{},{},{},{},{},{},{},{}\r\n",
+            step.index,
+            field(&step.name),
+            field(step.driver.as_deref().unwrap_or("")),
+            number(Some(step.typical_delay)),
+            number(Some(step.mad)),
+            number(step.early_median),
+            number(step.late_median),
+            number(delta),
+            field(&step.change),
+            number(step.p_value)
+        );
+    }
+    csv
+}
+
+#[test]
+fn quotes_untrusted_names() {
+    assert_eq!(field("=a,\"b\""), "\"'=a,\"\"b\"\"\"");
+}

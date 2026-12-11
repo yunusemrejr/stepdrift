@@ -1,3 +1,11 @@
+## Changes in 0.2.0
+
+Export step timing, change classifications and untested steps for review.
+
+Filter the `change` column in `steps.csv` to separate gradual changes, jumps and untested steps. Blank estimates mean the step could not be evaluated. Delays are in seconds.
+
+Reports now include section links and a responsive layout. The installers recognise Apple Silicon under Rosetta and Windows on ARM under emulation.
+
 ## Download
 
 | System | File |
